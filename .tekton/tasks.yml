@@ -1,0 +1,28 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup-task
+spec:
+  steps:
+    - name: cleanup
+      image: bitnami/kubectl:latest
+      script: |
+        #!/bin/sh
+        echo "Running cleanup..."
+        kubectl delete pod -l temp=true --ignore-not-found
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: nose-test-task
+spec:
+  steps:
+    - name: run-tests
+      image: python:3.11
+      workingDir: /workspace/source
+      script: |
+        #!/bin/sh
+        python -m pip install --upgrade pip
+        pip install nose
+        nosetests -v
